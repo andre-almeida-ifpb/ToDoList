@@ -4,8 +4,13 @@ import FontAwesome from '@expo/vector-icons/FontAwesome';
 import React, { useCallback, useState } from "react";
 import { FlatList, Keyboard, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
-function RenderTopo({adicionarTarefa}) {
-  const [tarefa, setTarefa] = useState('');
+interface Tarefa {
+  id: number, 
+  nome: string
+};
+
+function RenderTopo({adicionarTarefa}: {adicionarTarefa: (tarefa: string) => void}) {
+  const [tarefa, setTarefa] = useState<string>('');
 
   function handleAdd(){
     if (!tarefa.trim()) return;
@@ -34,7 +39,7 @@ function RenderTopo({adicionarTarefa}) {
   );
 }
 
-const RenderItem = React.memo( ({tarefa, removerTarefa}) => {
+const RenderItem = React.memo( ({tarefa, removerTarefa}: {tarefa: Tarefa, removerTarefa: (id: number) => void}) => {
   
   function handleRemove(){
     removerTarefa(tarefa.id);
@@ -55,14 +60,14 @@ const RenderItem = React.memo( ({tarefa, removerTarefa}) => {
 } );
 
 export default function Index() {
-  const [tarefas, setTarefas] = useState([]);
+  const [tarefas, setTarefas] = useState<Tarefa[]>([]);
 
-  const adicionarTarefa = useCallback((tarefa) => {
+  const adicionarTarefa = useCallback((tarefa: string) => {
     setTarefas(prev => [...prev, {id: nextId(prev), nome: tarefa.trim()}]);    
   },[]);
 
-  const removerTarefa = useCallback((id) => {    
-    setTarefas(prev => prev.filter( t => t.id !== id));
+  const removerTarefa = useCallback((id: number) => {    
+    setTarefas(prev => prev.filter( (t: Tarefa) => t.id !== id));
   }, []);
 
   const Separator = () => <View style={{height: 2}}/>;
@@ -76,7 +81,7 @@ export default function Index() {
         data={tarefas}
         renderItem={ ({item}) => <RenderItem tarefa={item} removerTarefa={removerTarefa} /> }
         ItemSeparatorComponent={ Separator }
-        keyExtractor={ item => item.id.toString()}
+        keyExtractor={ (item: Tarefa) => item.id.toString()}
       />
     </View>
   );
